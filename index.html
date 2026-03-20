@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pausa">
+<title>Pausa consciente</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.15);
+    --text: #1A1814;
+    --text2: #6B6760;
+    --text3: #A09D98;
+    --green: #0F6E56;
+    --green-bg: #E1F5EE;
+    --amber: #854F0B;
+    --amber-bg: #FAEEDA;
+    --red: #A32D2D;
+    --red-bg: #FCEBEB;
+    --blue: #185FA5;
+    --blue-bg: #E6F1FB;
+    --pink: #993556;
+    --pink-bg: #FBEAF0;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 2rem;
+  }
+  .header {
+    padding: 1.25rem 1.25rem 0;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .header h1 { font-family: 'DM Serif Display', serif; font-size: 22px; font-weight: 400; color: var(--text); }
+  .header span { font-size: 13px; color: var(--text3); }
+  .tab-bar {
+    display: flex;
+    gap: 6px;
+    padding: 1rem 1.25rem;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px 8px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text2);
+    transition: all 0.15s;
+    font-weight: 400;
+  }
+  .tab.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+    font-weight: 500;
+  }
+  .screen { display: none; padding: 0 1.25rem; }
+  .screen.active { display: block; }
+
+  .step-bar {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 1.25rem;
+  }
+  .step-seg {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    transition: background 0.3s;
+  }
+  .step-seg.done { background: var(--green); }
+  .step-seg.active { background: var(--text); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .card-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    margin-bottom: 0.5rem;
+  }
+  .card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+  .card p { font-size: 14px; color: var(--text2); line-height: 1.65; }
+
+  .input-group { margin-bottom: 1rem; }
+  .input-group label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 5px; }
+  .input-group input, .input-group select, .input-group textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+    border-color: var(--text);
+  }
+  .input-group textarea { min-height: 80px; resize: vertical; }
+
+  .emotion-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 0.75rem 0 1rem;
+  }
+  .emotion-btn {
+    padding: 11px 10px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text2);
+    text-align: left;
+    line-height: 1.3;
+    transition: all 0.15s;
+  }
+  .emotion-btn.selected {
+    border-color: var(--green);
+    background: var(--green-bg);
+    color: var(--green);
+  }
+
+  .cost-box {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    text-align: center;
+    margin: 0.75rem 0;
+  }
+  .cost-box .big { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); }
+  .cost-box .sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+  .alert {
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.1rem;
+    margin: 0.75rem 0;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .alert-amber { background: var(--amber-bg); border-left: 3px solid #EF9F27; color: var(--text); }
+  .alert-green { background: var(--green-bg); border-left: 3px solid #1D9E75; color: var(--text); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    margin-top: 0.25rem;
+    letter-spacing: 0.01em;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:active { opacity: 0.8; }
+  .btn-secondary {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.15s;
+  }
+  .btn-secondary:active { background: var(--surface2); }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.875rem 0.75rem;
+  }
+  .metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 5px; }
+  .metric-value { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text); }
+  .metric-value.green { color: var(--green); }
+  .metric-value.amber { color: var(--amber); }
+
+  .priority-card {
+    background: var(--amber-bg);
+    border-left: 3px solid #EF9F27;
+    border-radius: var(--radius-sm);
+    padding: 0.875rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .priority-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber); font-weight: 500; margin-bottom: 5px; }
+  .priority-card p { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+  .debt-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.25rem; }
+  .debt-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.1rem 1rem;
+  }
+  .debt-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .debt-name { font-size: 15px; font-weight: 500; color: var(--text); }
+  .badge {
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+  .badge-tarjeta { background: var(--blue-bg); color: var(--blue); }
+  .badge-prestamo { background: var(--amber-bg); color: var(--amber); }
+  .badge-personal { background: var(--pink-bg); color: var(--pink); }
+  .badge-cuotas { background: var(--green-bg); color: var(--green); }
+  .debt-amounts { font-size: 13px; color: var(--text2); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .debt-amounts .rem { font-weight: 500; color: var(--text); }
+  .prog-wrap { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 4px; }
+  .prog-fill { height: 100%; border-radius: 2px; background: var(--green); transition: width 0.4s; }
+  .prog-pct { font-size: 11px; color: var(--text3); margin-bottom: 10px; }
+  .pay-row { display: flex; gap: 8px; margin-top: 8px; }
+  .pay-row input { flex: 1; padding: 9px 11px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 13px; background: var(--surface); color: var(--text); outline: none; }
+  .btn-pay { padding: 9px 14px; background: var(--green-bg); color: var(--green); border: 1px solid rgba(15,110,86,0.2); border-radius: var(--radius-sm); font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; font-weight: 500; white-space: nowrap; }
+  .btn-del { padding: 5px 10px; background: transparent; color: var(--red); border: 1px solid rgba(163,45,45,0.2); border-radius: var(--radius-sm); font-size: 11px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+  .pay-log { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 6px; }
+  .pay-entry { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); padding: 3px 0; }
+
+  .add-form {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .add-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .empty-state { text-align: center; padding: 2rem 1rem; color: var(--text3); font-size: 14px; line-height: 1.7; }
+  .section-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 0.75rem; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Pausa consciente</h1>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="switchTab('pausa')">Quiero comprar algo</button>
+  <button class="tab" onclick="switchTab('deudas')">Mis deudas</button>
+</div>
+
+<div id="screen-pausa" class="screen active"></div>
+<div id="screen-deudas" class="screen"></div>
+
+<script>
+const SALARY_KEY = 'vk_salary_hour';
+const DEBTS_KEY = 'vk_debts_v2';
+
+let ps = { step: 1, emotion: '', item: '', price: 0 };
+let debts = [];
+
+function fmtARS(n) {
+  return '$\u202f' + Math.round(n).toLocaleString('es-AR');
+}
+function saveSalary(v) { try { localStorage.setItem(SALARY_KEY, v); } catch(e){} }
+function loadSalary() { try { return parseFloat(localStorage.getItem(SALARY_KEY)) || 0; } catch(e){ return 0; } }
+function saveDebts() { try { localStorage.setItem(DEBTS_KEY, JSON.stringify(debts)); } catch(e){} }
+function loadDebts() { try { const d = localStorage.getItem(DEBTS_KEY); return d ? JSON.parse(d) : []; } catch(e){ return []; } }
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&tab==='pausa')||(i===1&&tab==='deudas')));
+  document.getElementById('screen-pausa').classList.toggle('active', tab==='pausa');
+  document.getElementById('screen-deudas').classList.toggle('active', tab==='deudas');
+  if (tab==='deudas') renderDebts();
+}
+
+const emotions = ['Estrés / agotamiento','Soledad / aburrimiento','Ansiedad','Tristeza','Enojo','No sé, fue automático'];
+const alts = {
+  'Estrés / agotamiento': 'El estrés pide alivio rápido. Antes de comprar, ponete una alarma de 20 min y hacé algo físico: caminar, estirar, salir a la calle. El impulso baja.',
+  'Soledad / aburrimiento': 'La compra simula conexión pero no la da. Mandá un mensaje a alguien ahora — quien sea. El impulso de conectar es real, la compra no lo resuelve.',
+  'Ansiedad': 'Respirá: 4 segundos adentro, 6 afuera. Repetilo 5 veces. El sistema nervioso se regula antes de que termines. El cortisol baja, el impulso también.',
+  'Tristeza': 'Escribí en papel qué te entristece. Solo eso. A veces alcanza con nombrarlo para que pierda fuerza. La ropa no llena lo que falta.',
+  'Enojo': 'El enojo es el disparador que más compras produce — es la emoción más impulsiva. Esperá. La emoción dura 10 minutos, la deuda meses.',
+  'No sé, fue automático': 'Cerrá la app o el sitio ahora mismo. Salí de la pantalla 5 minutos. El impulso se disuelve solo si no lo alimentás — no necesita fuerza de voluntad, solo interrupción.'
+};
+
+function renderPausa() {
+  const s = ps;
+  const salaryHour = loadSalary();
+  const segs = Array.from({length:5},(_,i)=>`<div class="step-seg ${i+1<s.step?'done':i+1===s.step?'active':''}"></div>`).join('');
+  let html = `<div class="step-bar">${segs}</div>`;
+
+  if (s.step === 1) {
+    html += `
+      <div class="card">
+        <div class="card-eyebrow">Paso 1 de 5</div>
+        <h2>¿Qué querés comprar?</h2>
+        <p>Antes de avanzar, nombralo. Darle nombre lo hace concreto.</p>
+      </div>
+      <div class="input-group">
+        <label>Describí el producto o servicio</label>
+        <input type="text" id="p-item" placeholder="Ej: vestido en Zara, delivery sushi..." value="${s.item}" />
+      </div>
+      <div class="input-group">
+        <label>¿Cuánto cuesta? (en pesos)</label>
+        <input type="number" id="p-price" inputmode="numeric" placeholder="0" value="${s.price||''}" />
+      </div>
+      <button class="btn-primary" onclick="step1next()">Continuar</button>
+    `;
+  } else if (s.step === 2) {
+    html += `
+      <div class="card">
+        <div class="card-eyebrow">Paso 2 de 5</div>
+        <h2>¿Qué estás sintiendo ahora?</h2>
+        <p>No lo que deberías sentir. Lo que hay en este momento.</p>
+      </div>
+      <div class="emotion-grid">
+        ${emotions.map(e=>`<button class="emotion-btn ${s.emotion===e?'selected':''}" onclick="selectEmo('${e}')">${e}</button>`).join('')}
+      </div>
+      <button class="btn-primary" onclick="step2next()">Continuar</button>
+      <button class="btn-secondary" onclick="ps.step=1;renderPausa()">Volver</button>
+    `;
+  } else if (s.step === 3) {
+    let costHtml = '';
+    if (salaryHour > 0) {
+      const hrs = s.price / salaryHour;
+      const label = hrs < 1 ? Math.round(hrs*60)+'\u202fmin de trabajo' : hrs.toFixed(1)+'\u202fhoras de trabajo';
+      costHtml = `<div class="cost-box"><div class="big">${label}</div><div class="sub">para pagar ${fmtARS(s.price)}</div></div>`;
+    } else {
+      costHtml = `
+        <div class="input-group" style="margin-top:0.5rem">
+          <label>Tu ingreso mensual (para calcular costo en horas de trabajo)</label>
+          <input type="number" id="p-salary" inputmode="numeric" placeholder="Ej: 2000000" />
+        </div>
+        <button class="btn-secondary" style="margin-top:0;margin-bottom:0.75rem" onclick="setSalary()">Guardar ingreso</button>
+      `;
+    }
+    html += `
+      <div class="card">
+        <div class="card-eyebrow">Paso 3 de 5 — El costo real</div>
+        <h2>${s.item}</h2>
+        <p>${fmtARS(s.price)} — ¿cuánto de tu vida vale eso?</p>
+      </div>
+      ${costHtml}
+      <div class="card">
+        <p>Preguntate: <em>¿este objeto vale esas horas de mi vida?</em> No hay respuesta correcta. Solo la tuya.</p>
+      </div>
+      <button class="btn-primary" onclick="ps.step=4;renderPausa()">Continuar</button>
+      <button class="btn-secondary" onclick="ps.step=2;renderPausa()">Volver</button>
+    `;
+  } else if (s.step === 4) {
+    const alt = alts[s.emotion] || 'Cerrá la pantalla 5 minutos.';
+    html += `
+      <div class="card">
+        <div class="card-eyebrow">Paso 4 de 5</div>
+        <h2>Antes de decidir: hacé esto primero</h2>
+        <p>Lo que sentís ahora — <strong style="font-weight:500">${s.emotion}</strong> — es lo que está manejando el impulso, no vos.</p>
+      </div>
+      <div class="alert alert-amber">${alt}</div>
+      <div class="card">
+        <p><strong style="font-weight:500">La regla de las 72 horas:</strong> si en 3 días todavía lo querés y podés pagarlo sin profundizar deuda, consideralo. Si te olvidaste, era el impulso.</p>
+      </div>
+      <button class="btn-primary" onclick="ps.step=5;renderPausa()">Igual quiero seguir evaluando</button>
+      <button class="btn-secondary" onclick="resetPausa()">Lo dejo para más adelante ✓</button>
+    `;
+  } else if (s.step === 5) {
+    html += `
+      <div class="card">
+        <div class="card-eyebrow">Paso 5 de 5 — Decisión consciente</div>
+        <h2>Llegaste hasta acá</h2>
+        <p>Esto ya no es un impulso. Es una elección.</p>
+      </div>
+      <div class="input-group">
+        <label>¿Por qué lo necesitás o querés realmente?</label>
+        <textarea id="p-reason" placeholder="Escribilo con tus palabras. Si cuesta justificarlo, es una señal."></textarea>
+      </div>
+      <div class="alert alert-green">Si podés justificarlo claramente y el gasto no profundiza tu deuda, podés comprarlo. Si no podés justificarlo, ya tenés tu respuesta.</div>
+      <button class="btn-primary" onclick="resetPausa()">Empezar de nuevo</button>
+    `;
+  }
+
+  document.getElementById('screen-pausa').innerHTML = html;
+}
+
+function step1next() {
+  const item = document.getElementById('p-item').value.trim();
+  const price = parseFloat(document.getElementById('p-price').value);
+  if (!item || !price || price <= 0) { alert('Completá el producto y el precio.'); return; }
+  ps.item = item; ps.price = price; ps.step = 2; renderPausa();
+}
+function step2next() {
+  if (!ps.emotion) { alert('Seleccioná cómo te sentís.'); return; }
+  ps.step = 3; renderPausa();
+}
+function selectEmo(e) { ps.emotion = e; renderPausa(); }
+function setSalary() {
+  const v = parseFloat(document.getElementById('p-salary').value);
+  if (!v || v <= 0) return;
+  saveSalary(v / 160);
+  renderPausa();
+}
+function resetPausa() { ps = { step:1, emotion:'', item:'', price:0 }; renderPausa(); }
+
+const debtTypes = ['Tarjeta de crédito','Préstamo personal','Deuda personal','Cuotas'];
+const badgeClass = { 'Tarjeta de crédito':'badge-tarjeta','Préstamo personal':'badge-prestamo','Deuda personal':'badge-personal','Cuotas':'badge-cuotas' };
+
+function renderDebts() {
+  const total = debts.reduce((s,d)=>s+d.original,0);
+  const totalPaid = debts.reduce((s,d)=>s+d.paid,0);
+  const remaining = total - totalPaid;
+  const pct = total > 0 ? Math.round((totalPaid/total)*100) : 0;
+
+  let priorityHtml = '';
+  const unpaid = debts.filter(d=>d.paid < d.original);
+  if (unpaid.length > 1) {
+    const byRate = [...unpaid].sort((a,b)=>b.rate-a.rate);
+    const bySmall = [...unpaid].sort((a,b)=>(a.original-a.paid)-(b.original-b.paid));
+    const aval = byRate[0];
+    const snow = bySmall[0];
+    priorityHtml = `
+      <div class="priority-card">
+        <div class="priority-label">Estrategia recomendada</div>
+        <p>Priorizá pagar <strong style="font-weight:500">${aval.name}</strong> (tasa ${aval.rate}%) — ahorrás más en intereses.
+        ${snow.name !== aval.name ? ` Si necesitás motivación rápida, atacá <strong style="font-weight:500">${snow.name}</strong> que es la más pequeña.` : ''}</p>
+      </div>
+    `;
+  }
+
+  let listHtml = '';
+  if (debts.length === 0) {
+    listHtml = `<div class="empty-state">Todavía no cargaste deudas.<br>Usá el formulario de abajo para empezar.</div>`;
+  } else {
+    listHtml = debts.map((d,i) => {
+      const rem = d.original - d.paid;
+      const dpct = Math.round((d.paid/d.original)*100);
+      const bc = badgeClass[d.type] || 'badge-tarjeta';
+      const logs = (d.payments||[]).slice(-3).map(p=>`<div class="pay-entry"><span>${p.date}</span><span>${fmtARS(p.amount)}</span></div>`).join('');
+      return `
+        <div class="debt-item">
+          <div class="debt-top">
+            <div>
+              <div class="debt-name">${d.name}</div>
+              <span class="badge ${bc}" style="margin-top:4px;display:inline-block">${d.type}</span>
+            </div>
+            <button class="btn-del" onclick="deleteDebt(${i})">Eliminar</button>
+          </div>
+          <div class="debt-amounts">
+            <span>Total: ${fmtARS(d.original)}</span>
+            <span>Pagado: ${fmtARS(d.paid)}</span>
+            <span class="rem">Queda: ${fmtARS(rem)}</span>
+          </div>
+          ${d.rate > 0 ? `<div style="font-size:12px;color:var(--text3);margin-bottom:6px">Tasa: ${d.rate}% mensual</div>` : ''}
+          <div class="prog-wrap"><div class="prog-fill" style="width:${dpct}%"></div></div>
+          <div class="prog-pct">${dpct}% pagado</div>
+          ${logs ? `<div class="pay-log">${logs}</div>` : ''}
+          <div class="pay-row">
+            <input type="number" id="pay-${i}" inputmode="numeric" placeholder="Monto a pagar" />
+            <button class="btn-pay" onclick="registerPayment(${i})">Registrar pago</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('screen-deudas').innerHTML = `
+    <div class="summary-grid">
+      <div class="metric">
+        <div class="metric-label">Total deuda</div>
+        <div class="metric-value amber">${fmtARS(total)}</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Pagado</div>
+        <div class="metric-value green">${fmtARS(totalPaid)}</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Progreso</div>
+        <div class="metric-value">${pct}%</div>
+      </div>
+    </div>
+    ${priorityHtml}
+    <div class="section-label">Tus deudas</div>
+    <div class="debt-list">${listHtml}</div>
+    <div class="add-form">
+      <div class="add-title">Agregar deuda</div>
+      <div class="input-group">
+        <label>Nombre (ej: Visa Santander, préstamo mamá)</label>
+        <input type="text" id="d-name" placeholder="Nombre de la deuda" />
+      </div>
+      <div class="form-row">
+        <div class="input-group">
+          <label>Tipo</label>
+          <select id="d-type">${debtTypes.map(t=>`<option>${t}</option>`).join('')}</select>
+        </div>
+        <div class="input-group">
+          <label>Tasa mensual (%)</label>
+          <input type="number" id="d-rate" inputmode="decimal" placeholder="0" step="0.1" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="input-group">
+          <label>Monto total original</label>
+          <input type="number" id="d-original" inputmode="numeric" placeholder="0" />
+        </div>
+        <div class="input-group">
+          <label>Ya pagado hasta hoy</label>
+          <input type="number" id="d-paid" inputmode="numeric" placeholder="0" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="addDebt()">Agregar deuda</button>
+    </div>
+  `;
+}
+
+function addDebt() {
+  const name = document.getElementById('d-name').value.trim();
+  const original = parseFloat(document.getElementById('d-original').value) || 0;
+  const paid = Math.min(parseFloat(document.getElementById('d-paid').value) || 0, original);
+  const rate = parseFloat(document.getElementById('d-rate').value) || 0;
+  const type = document.getElementById('d-type').value;
+  if (!name || original <= 0) { alert('Completá nombre y monto.'); return; }
+  debts.push({ name, type, original, paid, rate, payments: [] });
+  saveDebts();
+  renderDebts();
+}
+function deleteDebt(i) {
+  if (!confirm('¿Eliminar esta deuda?')) return;
+  debts.splice(i,1);
+  saveDebts();
+  renderDebts();
+}
+function registerPayment(i) {
+  const val = parseFloat(document.getElementById('pay-'+i).value);
+  if (!val || val <= 0) return;
+  debts[i].paid = Math.min(debts[i].original, debts[i].paid + val);
+  if (!debts[i].payments) debts[i].payments = [];
+  debts[i].payments.push({ date: new Date().toLocaleDateString('es-AR'), amount: val });
+  saveDebts();
+  renderDebts();
+}
+
+debts = loadDebts();
+renderPausa();
+</script>
+</body>
+</html>
